@@ -48,3 +48,9 @@ next-env.d.ts
 
 # local design references
 /reference
+
+# kept on this machine only
+/private/
+/_retired/
+.claude/settings.local.json
+.claude/launch.json

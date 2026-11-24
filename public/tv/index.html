@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Office Screen</title>
+<style>
+  /* Designed on a fixed 1920×1080 stage, scaled to fit any TV.
+     Kept to CSS/JS that older TV browsers (VIDAA) handle. */
+  :root {
+    --bg: #0b0d12;
+    --ink: #f4f1ea;
+    --ink-2: rgba(244, 241, 234, 0.62);
+    --ink-3: rgba(244, 241, 234, 0.38);
+    --line: rgba(244, 241, 234, 0.12);
+    --card: rgba(255, 255, 255, 0.055);
+    --accent: #e7b46a;
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; cursor: none; }
+  body { color: var(--ink); font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  #stage {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    -webkit-transform-origin: 0 0; transform-origin: 0 0;
+    overflow: hidden; background: var(--bg);
+  }
+
+  /* Slow ambient light. Transform-only so cheap TV GPUs stay smooth. */
+  .glow { position: absolute; border-radius: 50%; opacity: 0.55; }
+  .glow.a {
+    width: 1300px; height: 1300px; left: -380px; top: -520px;
+    background: radial-gradient(circle, rgba(231,180,106,0.32) 0%, rgba(231,180,106,0) 62%);
+    -webkit-animation: driftA 46s ease-in-out infinite alternate; animation: driftA 46s ease-in-out infinite alternate;
+  }
+  .glow.b {
+    width: 1500px; height: 1500px; right: -560px; bottom: -760px;
+    background: radial-gradient(circle, rgba(88,120,190,0.30) 0%, rgba(88,120,190,0) 60%);
+    -webkit-animation: driftB 58s ease-in-out infinite alternate; animation: driftB 58s ease-in-out infinite alternate;
+  }
+  @-webkit-keyframes driftA { to { -webkit-transform: translate(260px, 140px); } }
+  @keyframes driftA { to { transform: translate(260px, 140px); } }
+  @-webkit-keyframes driftB { to { -webkit-transform: translate(-220px, -160px); } }
+  @keyframes driftB { to { transform: translate(-220px, -160px); } }
+
+  /* Everything inside shifts a few pixels every few minutes to avoid burn-in. */
+  #content {
+    position: absolute; left: 0; top: 0; width: 1920px; height: 1080px;
+    -webkit-transition: -webkit-transform 8s ease-in-out; transition: transform 8s ease-in-out;
+  }
+
+  .top {
+    position: absolute; left: 140px; right: 140px; top: 96px;
+    display: -webkit-box; display: -webkit-flex; display: flex;
+    -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;
+    -webkit-box-align: center; -webkit-align-items: center; align-items: center;
+  }
+  .brand { font-size: 30px; font-weight: 600; letter-spacing: 0.02em; }
+  .brand .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); margin-right: 16px; vertical-align: 3px; }
+  .room { font-size: 26px; color: var(--ink-2); letter-spacing: 0.04em; }
+
+  .left { position: absolute; left: 140px; top: 300px; width: 900px; }
+  .greeting { font-size: 40px; font-weight: 400; color: var(--ink-2); margin: 0 0 8px; }
+  .clock {
+    font-size: 260px; line-height: 1; font-weight: 300; letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum";
+    margin: 0;
+  }
+  .clock .ampm { font-size: 64px; font-weight: 400; letter-spacing: 0; color: var(--ink-3); margin-left: 18px; }
+  .date { font-size: 44px; font-weight: 400; margin: 28px 0 0; }
+  .message {
+    margin-top: 72px; padding-top: 40px; border-top: 1px solid var(--line);
+    font-size: 34px; line-height: 1.45; color: var(--ink-2); max-width: 760px;
+  }
+
+  .card {
+    position: absolute; right: 140px; top: 300px; width: 600px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 36px;
+    padding: 52px 56px 48px; box-sizing: border-box;
+  }
+  .card h2 { font-size: 22px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin: 0 0 18px; }
+  .card .device { font-size: 52px; font-weight: 500; margin: 0 0 40px; letter-spacing: -0.01em; }
+  .steps { list-style: none; margin: 0; padding: 0; }
+  .steps li {
+    position: relative; padding-left: 68px; margin-bottom: 30px;
+    font-size: 29px; line-height: 1.35; color: var(--ink);
+  }
+  .steps li span {
+    position: absolute; left: 0; top: -1px; width: 44px; height: 44px; line-height: 44px;
+    border-radius: 50%; text-align: center; font-size: 22px; font-weight: 600;
+    background: rgba(231,180,106,0.16); color: var(--accent);
+  }
+  .steps li em { font-style: normal; color: var(--ink-2); }
+  .wifi {
+    margin-top: 14px; padding-top: 30px; border-top: 1px solid var(--line);
+    font-size: 25px; color: var(--ink-2); line-height: 1.5;
+  }
+  .wifi b { color: var(--ink); font-weight: 500; }
+
+  .foot {
+    position: absolute; left: 140px; right: 140px; bottom: 84px;
+    font-size: 22px; color: var(--ink-3); letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow a"></div>
+  <div class="glow b"></div>
+  <div id="content">
+    <div class="top">
+      <div class="brand"><i class="dot"></i><span data-cfg="company"></span></div>
+      <div class="room" data-cfg="room"></div>
+    </div>
+
+    <div class="left">
+      <p class="greeting" id="greeting">Welcome</p>
+      <p class="clock"><span id="time">--:--</span><span class="ampm" id="ampm"></span></p>
+      <p class="date" id="date"></p>
+      <div class="message" data-cfg="message"></div>
+    </div>
+
+    <div class="card">
+      <h2>Share your screen</h2>
+      <p class="device" data-cfg="device"></p>
+      <ol class="steps">
+        <li><span>1</span>Open <b>Control Center</b> <em>on your Mac, iPhone or iPad</em></li>
+        <li><span>2</span>Tap <b>Screen Mirroring</b></li>
+        <li><span>3</span>Choose <b data-cfg="device"></b></li>
+      </ol>
+      <div class="wifi">Join the Wi‑Fi <b data-cfg="wifi"></b> first.</div>
+    </div>
+
+    <div class="foot" data-cfg="footer"></div>
+  </div>
+</div>
+
+<script>
+  // ---- Edit these to change what the screen says. ----
+  // Any of them can also be overridden in the URL, e.g. ?room=Boardroom&message=Hello
+  var CONFIG = {
+    company: "Nasiye",
+    room: "CEO Office",
+    device: "DM Screen",
+    wifi: "CEO Office",
+    message: "Welcome. Make yourself comfortable — we’ll be with you shortly.",
+    footer: "",
+    clock24: true
+  };
+
+  (function () {
+    // URL overrides
+    var q = window.location.search.replace(/^\?/, "").split("&");
+    for (var i = 0; i < q.length; i++) {
+      var kv = q[i].split("=");
+      if (kv[0] && CONFIG.hasOwnProperty(kv[0])) {
+        var v = decodeURIComponent((kv[1] || "").replace(/\+/g, " "));
+        CONFIG[kv[0]] = kv[0] === "clock24" ? v !== "0" && v !== "false" : v;
+      }
+    }
+
+    var nodes = document.querySelectorAll("[data-cfg]");
+    for (var n = 0; n < nodes.length; n++) {
+      var key = nodes[n].getAttribute("data-cfg");
+      nodes[n].textContent = CONFIG[key] || "";
+      if (!CONFIG[key] && nodes[n].className === "message") nodes[n].style.display = "none";
+    }
+
+    // Fit the 1920×1080 stage to the screen.
+    var stage = document.getElementById("stage");
+    function fit() {
+      var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      var x = (window.innerWidth - 1920 * s) / 2, y = (window.innerHeight - 1080 * s) / 2;
+      var t = "translate(" + x + "px," + y + "px) scale(" + s + ")";
+      stage.style.webkitTransform = t; stage.style.transform = t;
+    }
+    window.addEventListener("resize", fit); fit();
+
+    var DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    function pad(x) { return x < 10 ? "0" + x : "" + x; }
+
+    function tick() {
+      var d = new Date(), h = d.getHours(), m = d.getMinutes();
+      var shown = h, suffix = "";
+      if (!CONFIG.clock24) { suffix = h < 12 ? "AM" : "PM"; shown = h % 12 || 12; }
+      document.getElementById("time").textContent = (CONFIG.clock24 ? pad(shown) : shown) + ":" + pad(m);
+      document.getElementById("ampm").textContent = suffix;
+      document.getElementById("date").textContent = DAYS[d.getDay()] + ", " + d.getDate() + " " + MONTHS[d.getMonth()];
+      document.getElementById("greeting").textContent =
+        h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+    }
+    tick();
+    setTimeout(function () { tick(); setInterval(tick, 60000); }, (60 - new Date().getSeconds()) * 1000);
+
+    // Burn-in protection: nudge content up to 14px every 4 minutes.
+    var content = document.getElementById("content");
+    setInterval(function () {
+      var dx = Math.round(Math.random() * 28 - 14), dy = Math.round(Math.random() * 28 - 14);
+      var t = "translate(" + dx + "px," + dy + "px)";
+      content.style.webkitTransform = t; content.style.transform = t;
+    }, 240000);
+
+    // Reload once a day (around 4am) to pick up edits without touching the TV.
+    setInterval(function () { if (new Date().getHours() === 4) location.reload(); }, 3600000);
+  })();
+</script>
+</body>
+</html>

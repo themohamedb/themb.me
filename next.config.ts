@@ -1,74 +1,49 @@
 import type { NextConfig } from "next";
 
-const isDev = process.env.NODE_ENV !== "production";
-
-// Next.js injects inline bootstrap scripts, so 'unsafe-inline' is required
-// without nonces; dev additionally needs 'unsafe-eval' for fast refresh.
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
-
 const securityHeaders = [
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   {
     key: "Content-Security-Policy",
-    value: contentSecurityPolicy,
-  },
-  {
-    key: "X-DNS-Prefetch-Control",
-    value: "on",
-  },
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
-  {
-    key: "X-Frame-Options",
-    value: "DENY",
-  },
-  {
-    key: "X-Content-Type-Options",
-    value: "nosniff",
-  },
-  {
-    key: "Cross-Origin-Opener-Policy",
-    value: "same-origin",
-  },
-  {
-    key: "Referrer-Policy",
-    value: "strict-origin-when-cross-origin",
-  },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
+    value: [
+      "default-src 'self'",
+      // Next.js inlines its bootstrap scripts; dev also needs eval for fast refresh.
+      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: https://i.ytimg.com",
+      // "This week": YouTube videos play inline through the privacy-enhanced player.
+      "frame-src https://www.youtube-nocookie.com",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+      "object-src 'none'",
+      "upgrade-insecure-requests",
+    ].join("; "),
   },
 ];
 
-// Choices (github.com/themohamedb/choices) is a separate Vercel project built with
-// basePath "/choices"; themb.me/choices/* is served from it.
-const choicesOrigin = process.env.CHOICES_ORIGIN ?? "https://choices-tau.vercel.app";
-
 const nextConfig: NextConfig = {
+  reactStrictMode: true,
+  // Don't announce the framework in every response.
   poweredByHeader: false,
+  // The wallet prototype was called Jeeb at first; keep shared links working.
+  async redirects() {
+    return [{ source: "/play/jeeb", destination: "/play/pocket", permanent: true }];
+  },
+  // The office TV idle screen is a standalone static page in public/tv.
   async rewrites() {
-    return [
-      { source: "/choices", destination: `${choicesOrigin}/choices` },
-      { source: "/choices/:path*", destination: `${choicesOrigin}/choices/:path*` },
-    ];
+    return [{ source: "/tv", destination: "/tv/index.html" }];
   },
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: "/:path*",
         headers: securityHeaders,
       },
     ];
