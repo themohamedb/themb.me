@@ -6458,178 +6458,180 @@ html[lang="ar"] .tv-now {
   }
 }
 
-/* ——— coming soon: themb ——— */
+/* ——— coming soon: a sheet of stickers ——— */
 
 .moka {
+  --mocha: #8a6e5a;
   --espresso: #2a1c12;
   --roast: #4a3222;
-  --mocha: #8a6e5a;
   --caramel: #c08a52;
   --butter: #ffffa8;
   --cream: #fefae7;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --mx: 50%;
-  --my: 40%;
-  --rx: 0deg;
-  --ry: 0deg;
+  --cell: clamp(56px, 7.5vw, 104px);
   position: fixed;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: clamp(20px, 4vw, 48px);
-  background: var(--espresso);
-  color: var(--cream);
   overflow: hidden;
-  isolation: isolate;
+  background-color: var(--mocha);
+  /* A drafting grid, centred so the lines land the same on both edges. */
+  background-image:
+    linear-gradient(to right, rgb(254 250 231 / 0.13) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(254 250 231 / 0.13) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: calc(50% - 0.5px) calc(50% - 0.5px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-/* The material: warm light blooms drifting slowly under film grain. */
-.moka-bg {
+/* Each sticker is placed by its centre (--x, --y), turned by --r, and carried by the drag (--dx, --dy, --dr, --ds). */
+.sticker {
+  --dx: 0px;
+  --dy: 0px;
+  --dr: 0deg;
+  --ds: 1;
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: radial-gradient(120% 90% at 50% 45%, var(--roast) 0%, var(--espresso) 70%);
-}
-.moka-bg::after {
-  /* grain + vignette */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(130% 100% at 50% 45%, transparent 55%, rgb(0 0 0 / 0.45) 100%),
-    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  opacity: 0.22;
-  mix-blend-mode: overlay;
-}
-.moka-bloom {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  translate: -50% -50%;
+  transform: translate(var(--dx), var(--dy)) rotate(calc(var(--r) + var(--dr))) scale(var(--ds));
+  cursor: grab;
+  touch-action: none;
   will-change: transform;
-  opacity: 0;
-  animation:
-    moka-fade 2.4s 0.2s var(--ease-out) forwards,
-    moka-drift var(--d, 38s) ease-in-out infinite alternate;
+  filter: drop-shadow(0 2px 2px rgb(42 28 18 / 0.18)) drop-shadow(0 10px 18px rgb(42 28 18 / 0.18));
+  transition: filter 220ms ease-out;
 }
-.moka-bloom-a {
-  --d: 41s;
-  width: 62vmax;
-  height: 62vmax;
-  left: -16vmax;
-  top: -18vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--mocha) 90%, transparent), transparent 68%);
+.sticker[data-lifted="true"] {
+  cursor: grabbing;
+  filter: drop-shadow(0 4px 4px rgb(42 28 18 / 0.16)) drop-shadow(0 26px 34px rgb(42 28 18 / 0.28));
 }
-.moka-bloom-b {
-  --d: 47s;
-  width: 54vmax;
-  height: 54vmax;
-  right: -14vmax;
-  bottom: -20vmax;
-  background: radial-gradient(circle, color-mix(in oklab, var(--caramel) 70%, transparent), transparent 66%);
-  animation-direction: normal, alternate-reverse;
+.sticker:focus-visible {
+  outline: 2px solid var(--butter);
+  outline-offset: 10px;
+  border-radius: 16px;
 }
-.moka-bloom-c {
-  --d: 35s;
-  width: 40vmax;
-  height: 40vmax;
-  left: 30%;
-  top: 22%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--butter) 22%, transparent), transparent 64%);
+.sticker-in {
+  /* Each sticker slaps down onto the sheet in turn. */
+  animation: slap 700ms var(--delay, 0ms) cubic-bezier(0.34, 1.45, 0.5, 1) both;
 }
-.moka-glow {
-  /* soft light under the pointer */
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(36vmax 36vmax at var(--mx) var(--my), color-mix(in oklab, var(--butter) 10%, transparent), transparent 70%);
-}
-@keyframes moka-fade {
-  to {
+@keyframes slap {
+  from {
+    opacity: 0;
+    transform: scale(1.28) rotate(7deg);
+  }
+  45% {
     opacity: 1;
   }
 }
-@keyframes moka-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
+.sticker img,
+.st-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.st-photo {
+  --x: 70%;
+  --y: 40%;
+  --w: clamp(240px, 33vw, 500px);
+  --r: 5deg;
+  --delay: 150ms;
+}
+.st-wordmark {
+  --x: 44%;
+  --y: 58%;
+  --w: auto;
+  --r: -5deg;
+  --delay: 380ms;
+}
+.st-star {
+  --x: 21%;
+  --y: 27%;
+  --w: clamp(84px, 9vw, 128px);
+  --r: 12deg;
+  --delay: 560ms;
+}
+.st-cursor {
+  --x: 66%;
+  --y: 79%;
+  --w: clamp(60px, 6vw, 88px);
+  --r: -8deg;
+  --delay: 700ms;
+}
+@media (max-width: 700px) {
+  .st-photo {
+    --x: 55%;
+    --y: 38%;
+    --w: 78vw;
   }
-  50% {
-    transform: translate3d(6vmax, 4vmax, 0) scale(1.08);
+  .st-wordmark {
+    --x: 48%;
+    --y: 55%;
   }
-  100% {
-    transform: translate3d(-4vmax, 7vmax, 0) scale(0.96);
+  .st-star {
+    --x: 20%;
+    --y: 13%;
+    --w: 84px;
+  }
+  .st-cursor {
+    --x: 78%;
+    --y: 78%;
+    --w: 60px;
   }
 }
 
-/* Stage: wordmark and line, centered. */
-.moka-stage {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  perspective: 1200px;
-}
-.moka-mark {
-  margin: 0;
-  line-height: 1;
-}
-.moka-mark button {
-  position: relative;
-  display: block;
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0 0.04em;
-  font-family: var(--font-mark), sans-serif;
-  font-size: clamp(104px, 27vw, 400px);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
-  font-kerning: none; /* letters and the shine layer must line up exactly */
-  color: var(--butter);
-  cursor: default;
-  transform: rotateX(var(--rx)) rotateY(var(--ry));
-  transition: scale 160ms ease-out;
-}
-.moka-mark button:active {
-  scale: 0.985;
-}
-.moka-mark button:focus-visible {
-  outline: 2px solid var(--butter);
-  outline-offset: 10px;
-  border-radius: 24px;
-}
-/* The empty glass: just the outline of the letters. */
-.moka-word {
-  display: block;
-  color: rgb(255 255 168 / 0.06);
-  -webkit-text-stroke: 0.014em rgb(255 255 168 / 0.5);
-}
-
-/* The pour: butter fills the letters to just past halfway, then settles and sloshes.
-   The surface counter-rotates against the tilt so it stays level, like real liquid. */
+/* The wordmark sticker: four stacked copies of the word.
+   cut   = the cream die-cut border
+   glass = the empty letter, dark
+   fill  = butter, poured to just past halfway; the surface turns against the sticker so it stays level
+   line  = a thin keyline so the letter shape reads against the border */
 @property --level {
   syntax: "<percentage>";
   inherits: false;
   initial-value: 100%;
 }
-.moka-fill {
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  pointer-events: none;
+.wm {
+  display: grid;
+  font-family: var(--font-mark), sans-serif;
+  font-size: clamp(92px, 17vw, 260px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-kerning: none;
+  padding: 0.08em 0.1em 0.12em;
+  white-space: nowrap;
+}
+.wm > span {
+  grid-area: 1 / 1;
+}
+.wm-cut {
+  color: var(--cream);
+  -webkit-text-stroke: 0.2em var(--cream);
+  stroke-linejoin: round;
+}
+.wm-glass {
+  color: var(--roast);
+}
+.wm-fill {
   color: transparent;
   background: linear-gradient(
-    calc(180deg + var(--ry) * -1.6 + var(--rx) * 0.4),
+    calc(180deg - var(--r, 0deg) - var(--dr, 0deg)),
     transparent var(--level),
-    rgb(255 255 255 / 0.9) var(--level),
-    var(--butter) calc(var(--level) + 1.4%),
-    color-mix(in oklab, var(--butter) 82%, var(--caramel)) 100%
+    rgb(255 255 255 / 0.85) var(--level),
+    var(--butter) calc(var(--level) + 1.5%),
+    color-mix(in oklab, var(--butter) 84%, var(--caramel)) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
-  filter: drop-shadow(0 0.04em 0.06em rgb(20 10 4 / 0.4));
   animation:
-    moka-pour 3.2s 1.1s cubic-bezier(0.3, 0.6, 0.2, 1) both,
-    moka-slosh 4.5s 4.3s ease-in-out infinite alternate;
+    pour 3.2s 1.1s cubic-bezier(0.3, 0.6, 0.2, 1) both,
+    slosh 4.5s 4.3s ease-in-out infinite alternate;
 }
-@keyframes moka-pour {
+.wm-line {
+  color: transparent;
+  -webkit-text-stroke: 0.012em var(--espresso);
+}
+@keyframes pour {
   from {
     --level: 100%;
   }
@@ -6637,7 +6639,7 @@ html[lang="ar"] .tv-now {
     --level: 44%;
   }
 }
-@keyframes moka-slosh {
+@keyframes slosh {
   from {
     --level: 44%;
   }
@@ -6645,63 +6647,24 @@ html[lang="ar"] .tv-now {
     --level: 40%;
   }
 }
-.moka-letter {
-  display: inline-block;
-  opacity: 0;
-  filter: blur(18px);
-  transform: translateY(0.22em) scale(0.94);
-  animation: moka-letter 1.3s var(--ease-out) forwards;
-  animation-delay: calc(0.35s + var(--i) * 0.075s);
-}
-@keyframes moka-letter {
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-}
 
-/* Specular light riding the letters. Same text, painted with a moving highlight. */
-.moka-shine {
+/* The code boxes sit on a small frosted card near the bottom. */
+.moka-lock {
   position: absolute;
-  inset: 0;
-  padding: inherit;
-  pointer-events: none;
-  color: transparent;
-  background: radial-gradient(0.9em 0.75em at var(--mx) var(--my), rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 70%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  animation: moka-fade 1.2s 1.4s ease-out forwards;
-}
-.moka:not([data-tracking]) .moka-shine {
-  /* No pointer to follow (touch): a slow sweep instead. */
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.9) 50%, transparent 65%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  animation:
-    moka-fade 1.2s 1.4s ease-out forwards,
-    moka-sweep 5.5s 2s ease-in-out infinite;
-}
-@keyframes moka-sweep {
-  0% {
-    background-position: 120% 0;
-  }
-  55%,
-  100% {
-    background-position: -20% 0;
-  }
-}
-
-.moka-under {
-  /* Hangs below the wordmark so the wordmark stays dead centre. */
-  position: absolute;
-  top: calc(100% + clamp(16px, 3vw, 32px));
   left: 50%;
+  bottom: clamp(28px, 8vh, 80px);
   translate: -50% 0;
+  z-index: 9999;
+  padding: 16px 20px 12px;
+  border-radius: 20px;
+  background: rgb(42 28 18 / 0.45);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 18px 40px rgb(42 28 18 / 0.3);
 }
+
 /* Code boxes, as frosted glass on the material. */
 .moka .lock {
   justify-items: center;
@@ -6731,24 +6694,22 @@ html[lang="ar"] .tv-now {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .moka-bloom,
-  .moka-letter,
-  .moka-shine,
-  .moka:not([data-tracking]) .moka-shine {
-    animation: moka-fade 0.6s ease-out forwards;
-    filter: none;
-    transform: none;
+  .sticker-in {
+    animation: fade-in 400ms ease-out both;
   }
-  .moka-bloom {
-    filter: blur(80px);
-  }
-  .moka-fill {
+  .wm-fill {
     --level: 44%;
     animation: none;
   }
 }
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
-  .moka .pin-box {
+  .moka .pin-box,
+  .moka-lock {
     background: var(--roast);
     backdrop-filter: none;
   }
