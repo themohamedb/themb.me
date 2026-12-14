@@ -89,19 +89,6 @@ function PreviewLock({ onClose }: { onClose: () => void }) {
   );
 }
 
-/** Local time in Mogadishu, ticking. Empty until mounted so server and client agree. */
-function Clock() {
-  const [now, setNow] = useState("");
-  useEffect(() => {
-    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Mogadishu", hour: "numeric", minute: "2-digit" });
-    const tick = () => setNow(fmt.format(new Date()));
-    tick();
-    const id = window.setInterval(tick, 15_000);
-    return () => window.clearInterval(id);
-  }, []);
-  return <span className="moka-time">{now}</span>;
-}
-
 /**
  * Light that follows the pointer across the wordmark, plus a slight tilt toward it.
  * Each frame eases the live value toward the pointer, so a new move simply re-aims it
@@ -167,13 +154,16 @@ export function Soon({ fonts }: { fonts: string }) {
 
       <div className="moka-stage">
         <h1 className="moka-mark">
-          <button type="button" onClick={() => setLocking(true)} aria-label="themb">
+          <button type="button" onClick={() => setLocking(true)} aria-label="themb, coming soon">
             <span className="moka-word" aria-hidden>
               {"themb".split("").map((ch, i) => (
                 <span key={i} className="moka-letter" style={{ "--i": i } as React.CSSProperties}>
                   {ch}
                 </span>
               ))}
+            </span>
+            <span className="moka-fill" aria-hidden>
+              themb
             </span>
             <span className="moka-shine" aria-hidden>
               themb
@@ -182,23 +172,9 @@ export function Soon({ fonts }: { fonts: string }) {
         </h1>
 
         <div className="moka-under">
-          {locking ? (
-            <PreviewLock onClose={() => setLocking(false)} />
-          ) : (
-            <p className="moka-line">
-              <span style={{ "--i": 0 } as React.CSSProperties}>coming</span>{" "}
-              <span style={{ "--i": 1 } as React.CSSProperties}>soon.</span>
-            </p>
-          )}
+          {locking && <PreviewLock onClose={() => setLocking(false)} />}
         </div>
       </div>
-
-      <p className="moka-meta">
-        <span className="moka-live" aria-hidden />
-        <span>Mogadishu</span>
-        <span aria-hidden>·</span>
-        <Clock />
-      </p>
     </main>
   );
 }
