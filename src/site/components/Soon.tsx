@@ -94,7 +94,7 @@ function Clock() {
   const [now, setNow] = useState("");
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Mogadishu", hour: "numeric", minute: "2-digit" });
-    const tick = () => setNow(fmt.format(new Date()).toLowerCase());
+    const tick = () => setNow(fmt.format(new Date()));
     tick();
     const id = window.setInterval(tick, 15_000);
     return () => window.clearInterval(id);
@@ -102,29 +102,103 @@ function Clock() {
   return <span className="moka-time">{now}</span>;
 }
 
+/**
+ * Light that follows the pointer across the wordmark, plus a slight tilt toward it.
+ * Each frame eases the live value toward the pointer, so a new move simply re-aims it
+ * from wherever it is (never jumps). Touch screens and reduced motion get no tracking;
+ * the CSS runs a slow sweep instead.
+ */
+function usePointerLight(root: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || still) return;
+
+    el.dataset.tracking = "true";
+    const target = { x: 0.5, y: 0.4 };
+    const now = { x: 0.5, y: 0.4 };
+    let frame = 0;
+
+    const step = () => {
+      now.x += (target.x - now.x) * 0.09;
+      now.y += (target.y - now.y) * 0.09;
+      el.style.setProperty("--mx", `${(now.x * 100).toFixed(2)}%`);
+      el.style.setProperty("--my", `${(now.y * 100).toFixed(2)}%`);
+      el.style.setProperty("--rx", `${((0.5 - now.y) * 7).toFixed(2)}deg`);
+      el.style.setProperty("--ry", `${((now.x - 0.5) * 9).toFixed(2)}deg`);
+      frame = Math.abs(target.x - now.x) + Math.abs(target.y - now.y) > 0.0005 ? requestAnimationFrame(step) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      target.x = e.clientX / window.innerWidth;
+      target.y = e.clientY / window.innerHeight;
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+    const leave = () => {
+      target.x = 0.5;
+      target.y = 0.4;
+      if (!frame) frame = requestAnimationFrame(step);
+    };
+
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+    };
+  }, [root]);
+}
+
 export function Soon({ fonts }: { fonts: string }) {
   const [locking, setLocking] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  usePointerLight(root);
+
   return (
-    <main className={`moka ${fonts}`}>
-      <h1 className="moka-mark">
-        <button type="button" onClick={() => setLocking(true)}>
-          themb
-        </button>
-      </h1>
-      <div className="moka-foot">
-        {locking ? (
-          <PreviewLock onClose={() => setLocking(false)} />
-        ) : (
-          <>
-            <p className="moka-line">coming soon.</p>
-            <p className="moka-meta">
-              <span>mogadishu</span>
-              <span aria-hidden>·</span>
-              <Clock />
-            </p>
-          </>
-        )}
+    <main ref={root} className={`moka ${fonts}`}>
+      <div className="moka-bg" aria-hidden>
+        <span className="moka-bloom moka-bloom-a" />
+        <span className="moka-bloom moka-bloom-b" />
+        <span className="moka-bloom moka-bloom-c" />
+        <span className="moka-glow" />
       </div>
+
+      <div className="moka-stage">
+        <h1 className="moka-mark">
+          <button type="button" onClick={() => setLocking(true)} aria-label="themb">
+            <span className="moka-word" aria-hidden>
+              {"themb".split("").map((ch, i) => (
+                <span key={i} className="moka-letter" style={{ "--i": i } as React.CSSProperties}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+            <span className="moka-shine" aria-hidden>
+              themb
+            </span>
+          </button>
+        </h1>
+
+        <div className="moka-under">
+          {locking ? (
+            <PreviewLock onClose={() => setLocking(false)} />
+          ) : (
+            <p className="moka-line">
+              <span style={{ "--i": 0 } as React.CSSProperties}>coming</span>{" "}
+              <span style={{ "--i": 1 } as React.CSSProperties}>soon.</span>
+            </p>
+          )}
+        </div>
+      </div>
+
+      <p className="moka-meta">
+        <span className="moka-live" aria-hidden />
+        <span>Mogadishu</span>
+        <span aria-hidden>·</span>
+        <Clock />
+      </p>
     </main>
   );
 }
