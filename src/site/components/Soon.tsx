@@ -1,94 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { useLocale } from "../locale";
-import type { L } from "../i18n";
-
-const c = {
-  enter: { en: "Enter the code", so: "Geli koodhka", ar: "أدخل الرمز" },
-  wrong: { en: "Not quite. Try again.", so: "Ma saxna. Isku day mar kale.", ar: "ليس صحيحاً. حاول مجدداً." },
-  offline: {
-    en: "Couldn't check the code. Check your connection and try again.",
-    so: "Koodhka lama hubin karin. Hubi internetkaaga oo isku day mar kale.",
-    ar: "تعذّر التحقق من الرمز. تحقّق من اتصالك وحاول مجدداً.",
-  },
-  welcome: { en: "Welcome in.", so: "Soo dhawoow.", ar: "أهلاً بك." },
-  cancel: { en: "Cancel", so: "Ka noqo", ar: "إلغاء" },
-} satisfies Record<string, L>;
-
-type State = "open" | "checking" | "wrong" | "offline" | "ok";
-
-/** Four code boxes. Shown only after the wordmark is tapped. */
-function PreviewLock({ onClose }: { onClose: () => void }) {
-  const { t } = useLocale();
-  const [state, setState] = useState<State>("open");
-  const [code, setCode] = useState("");
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (state === "open" || state === "wrong" || state === "offline") input.current?.focus();
-  }, [state]);
-
-  async function check(value: string) {
-    setState("checking");
-    try {
-      const res = await fetch("/api/preview", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ code: value }),
-      });
-      if (res.ok) {
-        setState("ok");
-        window.setTimeout(() => window.location.assign("/"), 700);
-        return;
-      }
-      setState(res.status === 401 ? "wrong" : "offline");
-    } catch {
-      setState("offline");
-    }
-    setCode("");
-  }
-
-  function onChange(v: string) {
-    const digits = v.replace(/\D/g, "").slice(0, 4);
-    setCode(digits);
-    if (state === "wrong" || state === "offline") setState("open");
-    if (digits.length === 4) void check(digits);
-  }
-
-  return (
-    <div className="lock" data-state={state}>
-      <p className="lock-label" aria-live="polite">
-        {state === "wrong" ? t(c.wrong) : state === "offline" ? t(c.offline) : state === "ok" ? t(c.welcome) : t(c.enter)}
-      </p>
-      <label className="pin" dir="ltr" onClick={() => input.current?.focus()}>
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="pin-box" data-filled={i < code.length} data-current={i === code.length && state !== "ok"}>
-            {i < code.length ? "•" : ""}
-          </span>
-        ))}
-        <input
-          ref={input}
-          className="pin-input"
-          value={code}
-          onChange={(e) => onChange(e.target.value)}
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          maxLength={4}
-          aria-label={t(c.enter)}
-          disabled={state === "checking" || state === "ok"}
-          onKeyDown={(e) => e.key === "Escape" && onClose()}
-        />
-      </label>
-      {state !== "ok" && (
-        <button type="button" className="lock-cancel" onClick={onClose}>
-          {t(c.cancel)}
-        </button>
-      )}
-    </div>
-  );
-}
+import { useEffect, useRef } from "react";
 
 /* ——— stickers you can pick up and throw ——— */
 
@@ -107,19 +20,8 @@ let topZ = 10;
  * Wraps one sticker. The sticker tracks the pointer 1:1 from where it was grabbed,
  * leaves with the pointer's velocity, lands where that momentum projects (kept on
  * screen), and can be caught again mid-flight from wherever it is.
- * A press that barely moves counts as a tap.
  */
-function Sticker({
-  className,
-  label,
-  onTap,
-  children,
-}: {
-  className: string;
-  label?: string;
-  onTap?: () => void;
-  children: React.ReactNode;
-}) {
+function Sticker({ className, children }: { className: string; children: React.ReactNode }) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -214,11 +116,6 @@ function Sticker({
       s.tx = Math.max(m - cx, Math.min(window.innerWidth - m - cx, s.x + project(s.vx)));
       s.ty = Math.max(m - cy, Math.min(window.innerHeight - m - cy, s.y + project(s.vy)));
 
-      if (grab.moved < 6 && now - grab.t < 450) {
-        s.tx = s.x;
-        s.ty = s.y;
-        onTap?.();
-      }
       run();
     };
 
@@ -233,23 +130,10 @@ function Sticker({
       node.removeEventListener("pointerup", up);
       node.removeEventListener("pointercancel", up);
     };
-  }, [onTap]);
+  }, []);
 
   return (
-    <div
-      ref={el}
-      className={`sticker ${className}`}
-      role={onTap ? "button" : undefined}
-      tabIndex={onTap ? 0 : undefined}
-      aria-label={label}
-      aria-hidden={label ? undefined : true}
-      onKeyDown={(e) => {
-        if (onTap && (e.key === "Enter" || e.key === " ")) {
-          e.preventDefault();
-          onTap();
-        }
-      }}
-    >
+    <div ref={el} className={`sticker ${className}`} aria-hidden>
       <div className="sticker-in">{children}</div>
     </div>
   );
@@ -304,12 +188,24 @@ function Star() {
 }
 
 export function Soon({ fonts }: { fonts: string }) {
-  const [locking, setLocking] = useState(false);
-  const [openLock] = useState(() => () => setLocking(true));
-
   return (
     <main className={`moka ${fonts}`}>
       <h1 className="sr-only">themb, coming soon</h1>
+
+      {/* The field: the brand's own asterisk and cursor, blown up and out of focus under grain. */}
+      <div className="field" aria-hidden>
+        <svg className="field-shape field-star" viewBox="0 0 100 100">
+          <g fill="currentColor">
+            <rect x="40" y="0" width="20" height="100" rx="3" />
+            <rect x="40" y="0" width="20" height="100" rx="3" transform="rotate(60 50 50)" />
+            <rect x="40" y="0" width="20" height="100" rx="3" transform="rotate(-60 50 50)" />
+          </g>
+        </svg>
+        <svg className="field-shape field-cursor" viewBox="0 0 64 64">
+          <path d="M14 8 L52 30 L34 35 L25 53 Z" fill="currentColor" />
+        </svg>
+        <span className="field-grain" />
+      </div>
 
       <Sticker className="st-photo">
         <Image
@@ -325,18 +221,12 @@ export function Soon({ fonts }: { fonts: string }) {
       <Sticker className="st-star">
         <Star />
       </Sticker>
-      <Sticker className="st-wordmark" label="themb. Enter preview code" onTap={openLock}>
+      <Sticker className="st-wordmark">
         <Wordmark />
       </Sticker>
       <Sticker className="st-cursor">
         <Cursor />
       </Sticker>
-
-      {locking && (
-        <div className="moka-lock">
-          <PreviewLock onClose={() => setLocking(false)} />
-        </div>
-      )}
     </main>
   );
 }

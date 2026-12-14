@@ -6471,16 +6471,63 @@ html[lang="ar"] .tv-now {
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background-color: var(--mocha);
-  /* A drafting grid, centred so the lines land the same on both edges. */
-  background-image:
-    linear-gradient(to right, rgb(254 250 231 / 0.13) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(254 250 231 / 0.13) 1px, transparent 1px);
-  background-size: var(--cell) var(--cell);
-  background-position: calc(50% - 0.5px) calc(50% - 0.5px);
+  /* Deep espresso with warm light pooling in from the corners. */
+  background:
+    radial-gradient(55vmax 48vmax at 0% 0%, rgb(255 255 168 / 0.6), transparent 62%),
+    radial-gradient(50vmax 42vmax at 100% 80%, rgb(214 156 92 / 0.8), transparent 64%),
+    radial-gradient(42vmax 36vmax at 6% 100%, rgb(192 138 82 / 0.6), transparent 62%),
+    radial-gradient(70vmax 60vmax at 55% 45%, #3a2617, #1d130b 75%);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+
+/* Big brand shapes, out of focus, like light through frosted glass. */
+.field {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.field-shape {
+  position: absolute;
+  color: var(--butter);
+  filter: blur(clamp(14px, 2.2vw, 30px));
+  opacity: 0.78;
+}
+.field-star {
+  width: clamp(340px, 52vw, 760px);
+  left: -8vw;
+  top: -14vh;
+  rotate: 18deg;
+  color: color-mix(in oklab, var(--butter) 70%, var(--caramel));
+}
+.field-cursor {
+  width: clamp(140px, 16vw, 240px);
+  right: 6vw;
+  bottom: 6vh;
+  rotate: -24deg;
+  opacity: 0.7;
+  filter: blur(clamp(8px, 1.2vw, 16px));
+}
+/* Heavy, visible grain over everything in the field. */
+.field-grain {
+  position: absolute;
+  inset: -50%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='1' seed='7' stitchTiles='stitch'/><feColorMatrix values='2.4 0 0 0 -0.7  2.4 0 0 0 -0.7  2.4 0 0 0 -0.7  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+  background-size: 240px 240px;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+}
+@media (max-width: 700px) {
+  .field-star {
+    left: -30vw;
+    top: -8vh;
+  }
+  .field-cursor {
+    right: -2vw;
+    bottom: 10vh;
+  }
 }
 
 /* Each sticker is placed by its centre (--x, --y), turned by --r, and carried by the drag (--dx, --dy, --dr, --ds). */
@@ -6504,11 +6551,6 @@ html[lang="ar"] .tv-now {
 .sticker[data-lifted="true"] {
   cursor: grabbing;
   filter: drop-shadow(0 4px 4px rgb(42 28 18 / 0.16)) drop-shadow(0 26px 34px rgb(42 28 18 / 0.28));
-}
-.sticker:focus-visible {
-  outline: 2px solid var(--butter);
-  outline-offset: 10px;
-  border-radius: 16px;
 }
 .sticker-in {
   /* Each sticker slaps down onto the sheet in turn. */
@@ -6648,51 +6690,6 @@ html[lang="ar"] .tv-now {
   }
 }
 
-/* The code boxes sit on a small frosted card near the bottom. */
-.moka-lock {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(28px, 8vh, 80px);
-  translate: -50% 0;
-  z-index: 9999;
-  padding: 16px 20px 12px;
-  border-radius: 20px;
-  background: rgb(42 28 18 / 0.45);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
-  backdrop-filter: blur(20px) saturate(150%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    0 18px 40px rgb(42 28 18 / 0.3);
-}
-
-/* Code boxes, as frosted glass on the material. */
-.moka .lock {
-  justify-items: center;
-}
-.moka .lock-label,
-.moka .lock-cancel {
-  font-family: system-ui, -apple-system, sans-serif;
-  color: color-mix(in oklab, var(--cream) 70%, transparent);
-}
-.moka .lock-cancel:hover {
-  color: var(--cream);
-}
-.moka .pin-box {
-  background: rgb(255 250 231 / 0.08);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 0 0 1px rgb(255 250 231 / 0.16);
-  color: var(--butter);
-}
-.moka .pin:focus-within .pin-box[data-current="true"] {
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 0 0 1px var(--butter),
-    0 0 0 4px color-mix(in oklab, var(--butter) 22%, transparent);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .sticker-in {
     animation: fade-in 400ms ease-out both;
@@ -6705,12 +6702,5 @@ html[lang="ar"] .tv-now {
 @keyframes fade-in {
   from {
     opacity: 0;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .moka .pin-box,
-  .moka-lock {
-    background: var(--roast);
-    backdrop-filter: none;
   }
 }

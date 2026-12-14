@@ -15,7 +15,7 @@ const MIN_GAP = 5 * 60 * 1000; // never reload a tab more than once in 5 minutes
  */
 export function PreviewWatch() {
   useEffect(() => {
-    const onComingSoon = () => Boolean(document.querySelector(".soon")) || window.location.pathname === "/soon";
+    const onComingSoon = () => Boolean(document.querySelector(".soon, .moka")) || window.location.pathname === "/soon";
     if (onComingSoon()) return;
 
     let stopped = false;
