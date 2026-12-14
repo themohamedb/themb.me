@@ -16,12 +16,12 @@ const c = {
   cancel: { en: "Cancel", so: "Ka noqo", ar: "إلغاء" },
 } satisfies Record<string, L>;
 
-type State = "idle" | "open" | "checking" | "wrong" | "offline" | "ok";
+type State = "open" | "checking" | "wrong" | "offline" | "ok";
 
-/** The word on the page. Clicking it opens the four code boxes. */
-function PreviewLock() {
+/** Four code boxes. Shown only after the wordmark is clicked. */
+function PreviewLock({ onClose }: { onClose: () => void }) {
   const { t } = useLocale();
-  const [state, setState] = useState<State>("idle");
+  const [state, setState] = useState<State>("open");
   const [code, setCode] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -56,14 +56,6 @@ function PreviewLock() {
     if (digits.length === 4) void check(digits);
   }
 
-  if (state === "idle") {
-    return (
-      <button type="button" className="soon-word" onClick={() => setState("open")}>
-        themohamedb
-      </button>
-    );
-  }
-
   return (
     <div className="lock" data-state={state}>
       <p className="lock-label" aria-live="polite">
@@ -85,11 +77,11 @@ function PreviewLock() {
           maxLength={4}
           aria-label={t(c.enter)}
           disabled={state === "checking" || state === "ok"}
-          onKeyDown={(e) => e.key === "Escape" && setState("idle")}
+          onKeyDown={(e) => e.key === "Escape" && onClose()}
         />
       </label>
       {state !== "ok" && (
-        <button type="button" className="lock-cancel" onClick={() => setState("idle")}>
+        <button type="button" className="lock-cancel" onClick={onClose}>
           {t(c.cancel)}
         </button>
       )}
@@ -97,10 +89,42 @@ function PreviewLock() {
   );
 }
 
-export function Soon() {
+/** Local time in Mogadishu, ticking. Empty until mounted so server and client agree. */
+function Clock() {
+  const [now, setNow] = useState("");
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Mogadishu", hour: "numeric", minute: "2-digit" });
+    const tick = () => setNow(fmt.format(new Date()).toLowerCase());
+    tick();
+    const id = window.setInterval(tick, 15_000);
+    return () => window.clearInterval(id);
+  }, []);
+  return <span className="moka-time">{now}</span>;
+}
+
+export function Soon({ fonts }: { fonts: string }) {
+  const [locking, setLocking] = useState(false);
   return (
-    <main className="soon-only">
-      <PreviewLock />
+    <main className={`moka ${fonts}`}>
+      <h1 className="moka-mark">
+        <button type="button" onClick={() => setLocking(true)}>
+          themb
+        </button>
+      </h1>
+      <div className="moka-foot">
+        {locking ? (
+          <PreviewLock onClose={() => setLocking(false)} />
+        ) : (
+          <>
+            <p className="moka-line">coming soon.</p>
+            <p className="moka-meta">
+              <span>mogadishu</span>
+              <span aria-hidden>·</span>
+              <Clock />
+            </p>
+          </>
+        )}
+      </div>
     </main>
   );
 }
