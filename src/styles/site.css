@@ -6574,81 +6574,55 @@ html[lang="ar"] .tv-now {
 }
 
 .st-photo {
-  --x: 70%;
-  --y: 40%;
+  --x: 64%;
+  --y: 42%;
   --w: clamp(240px, 33vw, 500px);
   --r: 5deg;
   --delay: 150ms;
 }
 .st-wordmark {
-  --x: 44%;
-  --y: 58%;
+  --x: 41%;
+  --y: 60%;
   --w: auto;
   --r: -5deg;
   --delay: 380ms;
 }
-.st-star {
-  --x: 21%;
-  --y: 27%;
-  --w: clamp(84px, 9vw, 128px);
-  --r: 12deg;
-  --delay: 560ms;
-}
-.st-cursor {
-  --x: 66%;
-  --y: 79%;
-  --w: clamp(60px, 6vw, 88px);
-  --r: -8deg;
-  --delay: 700ms;
-}
 .st-play {
-  --x: 27%;
-  --y: 80%;
+  --x: 75%;
+  --y: 75%;
   --w: clamp(64px, 6.6vw, 96px);
   --r: -9deg;
   --delay: 820ms;
 }
 .st-pen {
-  --x: 87%;
-  --y: 74%;
+  --x: 27%;
+  --y: 34%;
   --w: clamp(66px, 6.8vw, 100px);
   --r: 10deg;
   --delay: 920ms;
 }
 .st-code {
-  --x: 45%;
-  --y: 19%;
+  --x: 56%;
+  --y: 82%;
   --w: clamp(84px, 8.6vw, 128px);
   --r: -6deg;
   --delay: 1020ms;
 }
-.st-phone {
-  --x: 89%;
-  --y: 18%;
-  --w: clamp(48px, 4.8vw, 70px);
-  --r: 12deg;
-  --delay: 1120ms;
-}
 @media (max-width: 700px) {
   .st-play {
-    --x: 18%;
-    --y: 86%;
+    --x: 80%;
+    --y: 74%;
     --w: 62px;
   }
   .st-pen {
-    --x: 84%;
-    --y: 11%;
+    --x: 22%;
+    --y: 22%;
     --w: 62px;
   }
   .st-code {
-    --x: 50%;
-    --y: 89%;
+    --x: 34%;
+    --y: 79%;
     --w: 80px;
-  }
-  .st-phone {
-    --x: 14%;
-    --y: 38%;
-    --w: 44px;
   }
   .st-photo {
     --x: 55%;
@@ -6659,16 +6633,6 @@ html[lang="ar"] .tv-now {
     --x: 46%;
     --y: 58%;
     --wm-size: 42vw;
-  }
-  .st-star {
-    --x: 20%;
-    --y: 13%;
-    --w: 84px;
-  }
-  .st-cursor {
-    --x: 78%;
-    --y: 78%;
-    --w: 60px;
   }
 }
 

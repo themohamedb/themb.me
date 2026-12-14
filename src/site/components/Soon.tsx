@@ -167,42 +167,6 @@ function Wordmark() {
   );
 }
 
-function Cursor() {
-  return (
-    <svg viewBox="0 0 64 64" className="st-svg" aria-hidden>
-      <path
-        d="M14 8 L52 30 L34 35 L25 53 Z"
-        fill="#2a1c12"
-        stroke="#fefae7"
-        strokeWidth="7"
-        strokeLinejoin="round"
-        paintOrder="stroke"
-      />
-    </svg>
-  );
-}
-
-function Star() {
-  // A scalloped badge: 14 bumps around a circle.
-  const bumps = 14;
-  const pts: string[] = [];
-  for (let i = 0; i <= bumps * 8; i++) {
-    const a = (i / (bumps * 8)) * Math.PI * 2;
-    const r = 27 + 2.6 * Math.cos(a * bumps);
-    pts.push(`${(32 + r * Math.cos(a)).toFixed(2)},${(32 + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return (
-    <svg viewBox="0 0 64 64" className="st-svg" aria-hidden>
-      <polygon points={pts.join(" ")} fill="#ffffa8" stroke="#fefae7" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" />
-      <g stroke="#2a1c12" strokeWidth="4.2" strokeLinecap="round">
-        <path d="M32 19 V45" />
-        <path d="M20.7 25.5 L43.3 38.5" />
-        <path d="M20.7 38.5 L43.3 25.5" />
-      </g>
-    </svg>
-  );
-}
-
 /* What I do, as stickers. Brand colours, cream die-cut edge. */
 const CREAM = "#fefae7";
 const BUTTER = "#ffffa8";
@@ -246,23 +210,6 @@ function Code() {
   );
 }
 
-/** Products and tools: a phone with apps on it. */
-function Phone() {
-  return (
-    <svg viewBox="0 0 44 64" className="st-svg" aria-hidden>
-      <rect x="5" y="4" width="34" height="56" rx="10" fill={ESPRESSO} stroke={CREAM} strokeWidth="6" paintOrder="stroke" />
-      <rect x="10" y="11" width="24" height="38" rx="4" fill={BUTTER} />
-      <g fill={ESPRESSO}>
-        <rect x="13.5" y="15" width="7" height="7" rx="2" />
-        <rect x="23.5" y="15" width="7" height="7" rx="2" fill={CARAMEL} />
-        <rect x="13.5" y="25" width="7" height="7" rx="2" fill={CARAMEL} />
-        <rect x="23.5" y="25" width="7" height="7" rx="2" />
-      </g>
-      <rect x="17" y="53" width="10" height="2.6" rx="1.3" fill={CREAM} />
-    </svg>
-  );
-}
-
 export function Soon({ fonts }: { fonts: string }) {
   return (
     <main className={`moka ${fonts}`}>
@@ -294,14 +241,8 @@ export function Soon({ fonts }: { fonts: string }) {
           sizes="(max-width: 700px) 66vw, 30vw"
         />
       </Sticker>
-      <Sticker className="st-star">
-        <Star />
-      </Sticker>
       <Sticker className="st-wordmark">
         <Wordmark />
-      </Sticker>
-      <Sticker className="st-cursor">
-        <Cursor />
       </Sticker>
       <Sticker className="st-play">
         <Play />
@@ -311,9 +252,6 @@ export function Soon({ fonts }: { fonts: string }) {
       </Sticker>
       <Sticker className="st-code">
         <Code />
-      </Sticker>
-      <Sticker className="st-phone">
-        <Phone />
       </Sticker>
     </main>
   );
