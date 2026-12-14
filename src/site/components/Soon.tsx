@@ -167,44 +167,37 @@ function Wordmark() {
   );
 }
 
-/* What I do, as stickers. Brand colours, cream die-cut edge. */
-const CREAM = "#fefae7";
-const BUTTER = "#ffffa8";
-const ESPRESSO = "#2a1c12";
-const CARAMEL = "#c08a52";
-
-/** Creative content. */
-function Play() {
+function Cursor() {
   return (
     <svg viewBox="0 0 64 64" className="st-svg" aria-hidden>
-      <rect x="7" y="9" width="50" height="46" rx="15" fill={CARAMEL} stroke={CREAM} strokeWidth="6" paintOrder="stroke" />
-      <path d="M27 22.5 L43.5 32 L27 41.5 Z" fill={CREAM} stroke={CREAM} strokeWidth="4" strokeLinejoin="round" />
+      <path
+        d="M14 8 L52 30 L34 35 L25 53 Z"
+        fill="#2a1c12"
+        stroke="#fefae7"
+        strokeWidth="7"
+        strokeLinejoin="round"
+        paintOrder="stroke"
+      />
     </svg>
   );
 }
 
-/** Design: the pen tool. */
-function Pen() {
+function Star() {
+  // A scalloped badge: 14 bumps around a circle.
+  const bumps = 14;
+  const pts: string[] = [];
+  for (let i = 0; i <= bumps * 8; i++) {
+    const a = (i / (bumps * 8)) * Math.PI * 2;
+    const r = 27 + 2.6 * Math.cos(a * bumps);
+    pts.push(`${(32 + r * Math.cos(a)).toFixed(2)},${(32 + r * Math.sin(a)).toFixed(2)}`);
+  }
   return (
     <svg viewBox="0 0 64 64" className="st-svg" aria-hidden>
-      <circle cx="32" cy="32" r="27" fill={BUTTER} stroke={CREAM} strokeWidth="6" paintOrder="stroke" />
-      <path d="M32 13 L45 31 L37.5 47 H26.5 L19 31 Z" fill={ESPRESSO} stroke={ESPRESSO} strokeWidth="2" strokeLinejoin="round" />
-      <path d="M32 18 V28" stroke={BUTTER} strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="32" cy="31.5" r="3.2" fill={BUTTER} />
-      <rect x="25" y="49" width="14" height="4" rx="2" fill={ESPRESSO} />
-    </svg>
-  );
-}
-
-/** Building: code. */
-function Code() {
-  return (
-    <svg viewBox="0 0 64 40" className="st-svg" aria-hidden>
-      <rect x="4" y="4" width="56" height="32" rx="16" fill={ESPRESSO} stroke={CREAM} strokeWidth="6" paintOrder="stroke" />
-      <g fill="none" stroke={BUTTER} strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M23 13.5 L16.5 20 L23 26.5" />
-        <path d="M35 12 L29 28" />
-        <path d="M41 13.5 L47.5 20 L41 26.5" />
+      <polygon points={pts.join(" ")} fill="#ffffa8" stroke="#fefae7" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" />
+      <g stroke="#2a1c12" strokeWidth="4.2" strokeLinecap="round">
+        <path d="M32 19 V45" />
+        <path d="M20.7 25.5 L43.3 38.5" />
+        <path d="M20.7 38.5 L43.3 25.5" />
       </g>
     </svg>
   );
@@ -244,14 +237,11 @@ export function Soon({ fonts }: { fonts: string }) {
       <Sticker className="st-wordmark">
         <Wordmark />
       </Sticker>
-      <Sticker className="st-play">
-        <Play />
+      <Sticker className="st-star">
+        <Star />
       </Sticker>
-      <Sticker className="st-pen">
-        <Pen />
-      </Sticker>
-      <Sticker className="st-code">
-        <Code />
+      <Sticker className="st-cursor">
+        <Cursor />
       </Sticker>
     </main>
   );

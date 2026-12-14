@@ -6587,42 +6587,30 @@ html[lang="ar"] .tv-now {
   --r: -5deg;
   --delay: 380ms;
 }
-.st-play {
-  --x: 75%;
-  --y: 75%;
-  --w: clamp(64px, 6.6vw, 96px);
-  --r: -9deg;
-  --delay: 820ms;
+.st-star {
+  --x: 21%;
+  --y: 27%;
+  --w: clamp(84px, 9vw, 128px);
+  --r: 12deg;
+  --delay: 560ms;
 }
-.st-pen {
-  --x: 27%;
-  --y: 34%;
-  --w: clamp(66px, 6.8vw, 100px);
-  --r: 10deg;
-  --delay: 920ms;
-}
-.st-code {
-  --x: 56%;
-  --y: 82%;
-  --w: clamp(84px, 8.6vw, 128px);
-  --r: -6deg;
-  --delay: 1020ms;
+.st-cursor {
+  --x: 64%;
+  --y: 80%;
+  --w: clamp(60px, 6vw, 88px);
+  --r: -8deg;
+  --delay: 700ms;
 }
 @media (max-width: 700px) {
-  .st-play {
-    --x: 80%;
-    --y: 74%;
-    --w: 62px;
+  .st-star {
+    --x: 20%;
+    --y: 13%;
+    --w: 84px;
   }
-  .st-pen {
-    --x: 22%;
-    --y: 22%;
-    --w: 62px;
-  }
-  .st-code {
-    --x: 34%;
+  .st-cursor {
+    --x: 78%;
     --y: 79%;
-    --w: 80px;
+    --w: 60px;
   }
   .st-photo {
     --x: 55%;
