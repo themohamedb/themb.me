@@ -7,7 +7,10 @@ import { useEffect, useRef } from "react";
 
 /** Spring constants from Apple's response/damping pair (mass 1). */
 function springK(response: number, damping: number) {
-  return { k: (2 * Math.PI / response) ** 2, c: (4 * Math.PI * damping) / response };
+  return {
+    k: ((2 * Math.PI) / response) ** 2,
+    c: (4 * Math.PI * damping) / response,
+  };
 }
 const SETTLE = springK(0.45, 0.8); // thrown: a little bounce, because momentum preceded it
 const LIFT = springK(0.25, 1); // pick up / put down: no overshoot
@@ -21,13 +24,32 @@ let topZ = 10;
  * leaves with the pointer's velocity, lands where that momentum projects (kept on
  * screen), and can be caught again mid-flight from wherever it is.
  */
-function Sticker({ className, children }: { className: string; children: React.ReactNode }) {
+function Sticker({
+  className,
+  children,
+}: {
+  className: string;
+  children: React.ReactNode;
+}) {
   const el = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const node = el.current;
     if (!node) return;
-    const s = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0, r: 0, vr: 0, tr: 0, sc: 1, vs: 0, ts: 1 };
+    const s = {
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      tx: 0,
+      ty: 0,
+      r: 0,
+      vr: 0,
+      tr: 0,
+      sc: 1,
+      vs: 0,
+      ts: 1,
+    };
     let frame = 0;
     let last = 0;
     let dragging = false;
@@ -40,7 +62,13 @@ function Sticker({ className, children }: { className: string; children: React.R
       node.style.setProperty("--dr", `${s.r.toFixed(2)}deg`);
       node.style.setProperty("--ds", s.sc.toFixed(4));
     };
-    const axis = (p: number, v: number, t: number, sp: { k: number; c: number }, dt: number): [number, number] => {
+    const axis = (
+      p: number,
+      v: number,
+      t: number,
+      sp: { k: number; c: number },
+      dt: number,
+    ): [number, number] => {
       const a = -sp.k * (p - t) - sp.c * v;
       v += a * dt;
       return [p + v * dt, v];
@@ -73,7 +101,14 @@ function Sticker({ className, children }: { className: string; children: React.R
       if (e.button !== 0) return;
       node.setPointerCapture(e.pointerId);
       dragging = true;
-      grab = { px: e.clientX, py: e.clientY, x: s.x, y: s.y, t: performance.now(), moved: 0 };
+      grab = {
+        px: e.clientX,
+        py: e.clientY,
+        x: s.x,
+        y: s.y,
+        t: performance.now(),
+        moved: 0,
+      };
       hist = [{ x: e.clientX, y: e.clientY, t: grab.t }];
       s.vx = s.vy = 0;
       s.ts = 1.06;
@@ -113,8 +148,14 @@ function Sticker({ className, children }: { className: string; children: React.R
       const cx = box.left + box.width / 2 - s.x;
       const cy = box.top + box.height / 2 - s.y;
       const m = Math.min(box.width, box.height) * 0.4 + 12; // keep most of it on the sheet
-      s.tx = Math.max(m - cx, Math.min(window.innerWidth - m - cx, s.x + project(s.vx)));
-      s.ty = Math.max(m - cy, Math.min(window.innerHeight - m - cy, s.y + project(s.vy)));
+      s.tx = Math.max(
+        m - cx,
+        Math.min(window.innerWidth - m - cx, s.x + project(s.vx)),
+      );
+      s.ty = Math.max(
+        m - cy,
+        Math.min(window.innerHeight - m - cy, s.y + project(s.vy)),
+      );
 
       run();
     };
@@ -189,11 +230,20 @@ function Star() {
   for (let i = 0; i <= bumps * 8; i++) {
     const a = (i / (bumps * 8)) * Math.PI * 2;
     const r = 27 + 2.6 * Math.cos(a * bumps);
-    pts.push(`${(32 + r * Math.cos(a)).toFixed(2)},${(32 + r * Math.sin(a)).toFixed(2)}`);
+    pts.push(
+      `${(32 + r * Math.cos(a)).toFixed(2)},${(32 + r * Math.sin(a)).toFixed(2)}`,
+    );
   }
   return (
     <svg viewBox="0 0 64 64" className="st-svg" aria-hidden>
-      <polygon points={pts.join(" ")} fill="#ffffa8" stroke="#fefae7" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" />
+      <polygon
+        points={pts.join(" ")}
+        fill="#ffffa8"
+        stroke="#fefae7"
+        strokeWidth="5"
+        strokeLinejoin="round"
+        paintOrder="stroke"
+      />
       <g stroke="#2a1c12" strokeWidth="4.2" strokeLinecap="round">
         <path d="M32 19 V45" />
         <path d="M20.7 25.5 L43.3 38.5" />
@@ -213,8 +263,22 @@ export function Soon({ fonts }: { fonts: string }) {
         <svg className="field-shape field-star" viewBox="0 0 100 100">
           <g fill="currentColor">
             <rect x="40" y="0" width="20" height="100" rx="3" />
-            <rect x="40" y="0" width="20" height="100" rx="3" transform="rotate(60 50 50)" />
-            <rect x="40" y="0" width="20" height="100" rx="3" transform="rotate(-60 50 50)" />
+            <rect
+              x="40"
+              y="0"
+              width="20"
+              height="100"
+              rx="3"
+              transform="rotate(60 50 50)"
+            />
+            <rect
+              x="40"
+              y="0"
+              width="20"
+              height="100"
+              rx="3"
+              transform="rotate(-60 50 50)"
+            />
           </g>
         </svg>
         <svg className="field-shape field-cursor" viewBox="0 0 64 64">
@@ -223,26 +287,28 @@ export function Soon({ fonts }: { fonts: string }) {
         <span className="field-grain" />
       </div>
 
-      <Sticker className="st-photo">
-        <Image
-          src="/soon/mb.png"
-          alt=""
-          width={890}
-          height={770}
-          priority
-          draggable={false}
-          sizes="(max-width: 700px) 66vw, 30vw"
-        />
-      </Sticker>
-      <Sticker className="st-wordmark">
-        <Wordmark />
-      </Sticker>
-      <Sticker className="st-star">
-        <Star />
-      </Sticker>
-      <Sticker className="st-cursor">
-        <Cursor />
-      </Sticker>
+      <div className="stage">
+        <Sticker className="st-photo">
+          <Image
+            src="/soon/mb.png"
+            alt=""
+            width={890}
+            height={770}
+            priority
+            draggable={false}
+            sizes="(max-aspect-ratio: 3/5) 78vw, (max-aspect-ratio: 4/5) 64vw, 33vw"
+          />
+        </Sticker>
+        <Sticker className="st-wordmark">
+          <Wordmark />
+        </Sticker>
+        <Sticker className="st-star">
+          <Star />
+        </Sticker>
+        <Sticker className="st-cursor">
+          <Cursor />
+        </Sticker>
+      </div>
     </main>
   );
 }

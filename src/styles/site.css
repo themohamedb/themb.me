@@ -6573,54 +6573,102 @@ html[lang="ar"] .tv-now {
   pointer-events: none;
 }
 
+/*
+ * The stage: the sticker sheet is composed once per shape of screen and scaled as a whole,
+ * so nothing drifts, crowds or clips at any size. Sizes are in cqw (stage widths).
+ *   landscape 4:3  laptops, desktops, wide monitors, phones turned sideways
+ *   tablet    3:4  iPads and tall windows
+ *   phone     9:19.5
+ * The grainy field behind it always fills the whole screen.
+ */
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: min(100vw, 133.333dvh, 1680px);
+  aspect-ratio: 4 / 3;
+  container-type: inline-size;
+}
 .st-photo {
-  --x: 64%;
-  --y: 42%;
-  --w: clamp(240px, 33vw, 500px);
+  --x: 70%;
+  --y: 40%;
+  --w: 33cqw;
   --r: 5deg;
   --delay: 150ms;
 }
 .st-wordmark {
-  --x: 41%;
-  --y: 60%;
+  --x: 44%;
+  --y: 58%;
   --w: auto;
   --r: -5deg;
   --delay: 380ms;
+  --wm-size: 21cqw;
 }
 .st-star {
   --x: 21%;
   --y: 27%;
-  --w: clamp(84px, 9vw, 128px);
+  --w: 10.5cqw;
   --r: 12deg;
   --delay: 560ms;
 }
 .st-cursor {
-  --x: 64%;
-  --y: 80%;
-  --w: clamp(60px, 6vw, 88px);
+  --x: 66%;
+  --y: 79%;
+  --w: 7.5cqw;
   --r: -8deg;
   --delay: 700ms;
 }
-@media (max-width: 700px) {
+@media (max-aspect-ratio: 4/5) {
+  .stage {
+    width: min(100vw, 75dvh);
+    aspect-ratio: 3 / 4;
+  }
+  .st-photo {
+    --x: 60%;
+    --y: 36%;
+    --w: 64cqw;
+  }
+  .st-wordmark {
+    --x: 44%;
+    --y: 62%;
+    --wm-size: 33cqw;
+  }
+  .st-star {
+    --x: 18%;
+    --y: 14%;
+    --w: 17cqw;
+  }
+  .st-cursor {
+    --x: 76%;
+    --y: 84%;
+    --w: 12cqw;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  .stage {
+    width: min(100vw, 46.15dvh);
+    aspect-ratio: 9 / 19.5;
+  }
   .st-star {
     --x: 20%;
     --y: 13%;
-    --w: 84px;
+    --w: 22.4cqw;
   }
   .st-cursor {
     --x: 78%;
-    --y: 79%;
-    --w: 60px;
+    --y: 78%;
+    --w: 16cqw;
   }
   .st-photo {
     --x: 55%;
     --y: 38%;
-    --w: 78vw;
+    --w: 78cqw;
   }
   .st-wordmark {
     --x: 46%;
     --y: 58%;
-    --wm-size: 42vw;
+    --wm-size: 42cqw;
   }
 }
 
@@ -6637,7 +6685,7 @@ html[lang="ar"] .tv-now {
 .wm {
   display: grid;
   font-family: var(--font-mark), sans-serif;
-  font-size: var(--wm-size, clamp(130px, 21vw, 320px));
+  font-size: var(--wm-size, 21cqw);
   letter-spacing: -0.03em;
   font-kerning: none;
   padding: 0.1em 0.14em 0.12em;
