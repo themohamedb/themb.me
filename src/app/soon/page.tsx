@@ -3,7 +3,7 @@ import { Soon } from "@/site/components/Soon";
 
 export const metadata: Metadata = {
   title: { absolute: "Mohamed Bashir" },
-  description: "A new version of this site is almost ready.",
+  description: "I create and build. Creative content, and products, tools and solutions.",
   robots: { index: false },
 };
 

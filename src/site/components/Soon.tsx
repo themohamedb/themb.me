@@ -7,15 +7,10 @@ import { ui, type L } from "../i18n";
 import { Contact, Footer, Role } from "./Chrome";
 
 const c = {
-  line: {
-    en: "A new version of this site is almost ready.",
-    so: "Nooc cusub oo boggan ah ayaa ku dhow inuu diyaar noqdo.",
-    ar: "نسخة جديدة من هذا الموقع أوشكت أن تكون جاهزة.",
-  },
-  more: {
-    en: "Case studies, a logbook of small wins, a bookshelf, and a few tools I built for fun. Until then, say hello.",
-    so: "Daraasado, diiwaan guulo yaryar, khaanad buugaag, iyo qalab aan u sameeyay madadaalo. Inta ka horraysa, salaan ii soo dir.",
-    ar: "دراسات حالة، وسجل لانتصارات صغيرة، ورف كتب، وبعض الأدوات التي صنعتها للمتعة. حتى ذلك الحين، تواصل معي.",
+  intro: {
+    en: "I create and build. Creative content, and products, tools and solutions.",
+    so: "Waxaan abuuraa oo dhisaa. Nuxur hal-abuur leh, iyo wax-soo-saar, qalab iyo xalal.",
+    ar: "أصنع وأبني. محتوى إبداعي، ومنتجات وأدوات وحلول.",
   },
   building: { en: "Building", so: "Waa la dhisayaa", ar: "قيد البناء" },
   preview: { en: "Preview", so: "Eeg", ar: "معاينة" },
@@ -123,8 +118,7 @@ export function Soon() {
         <section className="hero reveal">
           <h1 className="name">{profile.name}</h1>
           <Role />
-          <p className="soon-line">{t(c.line)}</p>
-          <p className="soon-more">{t(c.more)}</p>
+          <p className="soon-line">{t(c.intro)}</p>
           <p className="soon-status">
             <span className="clock-dot" aria-hidden />
             {t(c.building)}
