@@ -1,19 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { profile } from "@/content/site/profile";
 import { useLocale } from "../locale";
-import { ui, type L } from "../i18n";
-import { Contact, Footer, Role } from "./Chrome";
+import type { L } from "../i18n";
 
 const c = {
-  intro: {
-    en: "I create and build. Creative content, and products, tools and solutions.",
-    so: "Waxaan abuuraa oo dhisaa. Nuxur hal-abuur leh, iyo wax-soo-saar, qalab iyo xalal.",
-    ar: "أصنع وأبني. محتوى إبداعي، ومنتجات وأدوات وحلول.",
-  },
-  building: { en: "Building", so: "Waa la dhisayaa", ar: "قيد البناء" },
-  preview: { en: "Preview", so: "Eeg", ar: "معاينة" },
   enter: { en: "Enter the code", so: "Geli koodhka", ar: "أدخل الرمز" },
   wrong: { en: "Not quite. Try again.", so: "Ma saxna. Isku day mar kale.", ar: "ليس صحيحاً. حاول مجدداً." },
   offline: {
@@ -27,7 +18,7 @@ const c = {
 
 type State = "idle" | "open" | "checking" | "wrong" | "offline" | "ok";
 
-/** The little preview lock: a pill that opens into four boxes. */
+/** The word on the page. Clicking it opens the four code boxes. */
 function PreviewLock() {
   const { t } = useLocale();
   const [state, setState] = useState<State>("idle");
@@ -67,12 +58,8 @@ function PreviewLock() {
 
   if (state === "idle") {
     return (
-      <button type="button" className="lock-pill" onClick={() => setState("open")}>
-        <svg viewBox="0 0 16 16" aria-hidden>
-          <rect x="3" y="7" width="10" height="7" rx="2" fill="none" stroke="currentColor" strokeWidth="1.3" />
-          <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.3" />
-        </svg>
-        {t(c.preview)}
+      <button type="button" className="soon-word" onClick={() => setState("open")}>
+        themohamedb
       </button>
     );
   }
@@ -111,27 +98,9 @@ function PreviewLock() {
 }
 
 export function Soon() {
-  const { t } = useLocale();
   return (
-    <div className="page soon">
-      <main className="soon-main">
-        <section className="hero reveal">
-          <h1 className="name">{profile.name}</h1>
-          <Role />
-          <p className="soon-line">{t(c.intro)}</p>
-          <p className="soon-status">
-            <span className="clock-dot" aria-hidden />
-            {t(c.building)}
-          </p>
-        </section>
-        <div className="reveal" style={{ "--i": 1 } as React.CSSProperties}>
-          <Contact />
-        </div>
-        <div className="soon-lock reveal" style={{ "--i": 2 } as React.CSSProperties}>
-          <PreviewLock />
-        </div>
-      </main>
-      <Footer />
-    </div>
+    <main className="soon-only">
+      <PreviewLock />
+    </main>
   );
 }

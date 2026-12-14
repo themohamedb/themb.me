@@ -6457,3 +6457,22 @@ html[lang="ar"] .tv-now {
     transform: translateY(12px);
   }
 }
+
+/* ——— coming soon: just the word ——— */
+
+.soon-only {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.soon-word {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 17px;
+  color: var(--ink);
+  cursor: default;
+}
